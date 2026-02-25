@@ -22,6 +22,7 @@ export default function DiagnosticApplyPage() {
     concern: "",
   });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -40,9 +41,13 @@ export default function DiagnosticApplyPage() {
         body: JSON.stringify(form),
       });
 
-      if (!res.ok) throw new Error("신청에 실패했습니다.");
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "신청에 실패했습니다.");
+      }
       setStatus("success");
-    } catch {
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "신청 중 오류가 발생했습니다.");
       setStatus("error");
     }
   };
@@ -179,7 +184,7 @@ export default function DiagnosticApplyPage() {
 
           {status === "error" && (
             <p className="text-red-400 text-sm">
-              신청 중 오류가 발생했습니다. 다시 시도해 주세요.
+              {errorMessage || "신청 중 오류가 발생했습니다. 다시 시도해 주세요."}
             </p>
           )}
 
