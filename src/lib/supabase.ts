@@ -8,14 +8,18 @@ function getEnvVar(name: string): string {
   return value;
 }
 
-const supabaseUrl = getEnvVar("NEXT_PUBLIC_SUPABASE_URL");
-const supabaseAnonKey = getEnvVar("NEXT_PUBLIC_SUPABASE_ANON_KEY");
-
-// 브라우저/클라이언트용 Supabase 클라이언트
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// 브라우저/클라이언트용 Supabase 클라이언트 (lazy)
+export function getSupabaseClient() {
+  return createClient(
+    getEnvVar("NEXT_PUBLIC_SUPABASE_URL"),
+    getEnvVar("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+  );
+}
 
 // 서버 전용 (API Routes에서 사용) - service role key로 RLS 우회
 export function createServiceClient() {
-  const serviceRoleKey = getEnvVar("SUPABASE_SERVICE_ROLE_KEY");
-  return createClient(supabaseUrl, serviceRoleKey);
+  return createClient(
+    getEnvVar("NEXT_PUBLIC_SUPABASE_URL"),
+    getEnvVar("SUPABASE_SERVICE_ROLE_KEY")
+  );
 }
